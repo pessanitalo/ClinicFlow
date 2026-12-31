@@ -1,0 +1,67 @@
+@page "/dashboard"
+@inject HttpClient Http
+
+<PageTitle>ClinicFlow</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-2">Painel da Clínica</MudText>
+<MudText Typo="Typo.body1" Class="mb-6">
+    Gerencie serviços, horários de atendimento e contas de recebimento da sua clínica.
+</MudText>
+
+<MudCard>
+    <MudCardContent>
+        <MudText Typo="Typo.subtitle1">Conectividade com a Api</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            Teste rápido de conexão entre este painel (Blazor) e a Api — útil para confirmar que
+            o back-end está no ar e que o CORS está configurado corretamente.
+        </MudText>
+
+        <div class="d-flex align-center gap-3 mt-4">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="TestarConexaoAsync" Disabled="_testando">
+                Testar conexão
+            </MudButton>
+
+            @if (_testando)
+            {
+                <MudProgressCircular Indeterminate="true" Size="Size.Small" />
+            }
+        </div>
+
+        @if (_resultado is not null)
+        {
+            <MudAlert Severity="@(_erro ? Severity.Error : Severity.Success)" Class="mt-4">
+                @_resultado
+            </MudAlert>
+        }
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private bool _testando;
+    private bool _erro;
+    private string? _resultado;
+
+    private async Task TestarConexaoAsync()
+    {
+        _testando = true;
+        _erro = false;
+        _resultado = null;
+
+        try
+        {
+            var resposta = await Http.GetFromJsonAsync<PingResponse>("api/ping");
+            _resultado = $"Api respondeu com sucesso. Horário do servidor (UTC): {resposta?.HorarioServidorUtc:yyyy-MM-dd HH:mm:ss}";
+        }
+        catch (Exception ex)
+        {
+            _erro = true;
+            _resultado = $"Não foi possível conectar à Api: {ex.Message}";
+        }
+        finally
+        {
+            _testando = false;
+        }
+    }
+
+    private record PingResponse(string Status, DateTime HorarioServidorUtc);
+}

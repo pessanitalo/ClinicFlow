@@ -1,0 +1,130 @@
+@page "/horarios"
+@using ClinicFlow.Application.ConfiguracoesAtendimento.DTOs
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<PageTitle>Horários de Atendimento</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-2">Horários de Atendimento</MudText>
+<MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-6">
+    Configure os dias da semana em que a clínica atende, o intervalo de horário e a duração padrão de cada slot.
+</MudText>
+
+@if (_carregando)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else
+{
+    <MudTable Items="_diasDaSemana" Hover="true">
+        <HeaderContent>
+            <MudTh>Dia</MudTh>
+            <MudTh>Horário</MudTh>
+            <MudTh>Duração do slot</MudTh>
+            <MudTh>Pausa</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Ações</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            @{ var configuracao = ObterConfiguracao(context); }
+            <MudTd>@NomeDoDia(context)</MudTd>
+            <MudTd>@(configuracao is null ? "—" : $"{configuracao.HoraInicio:hh\\:mm} às {configuracao.HoraFim:hh\\:mm}")</MudTd>
+            <MudTd>@(configuracao is null ? "—" : $"{configuracao.DuracaoSlotMinutos} min")</MudTd>
+            <MudTd>@(configuracao?.PausaInicio is null ? "—" : $"{configuracao.PausaInicio:hh\\:mm} às {configuracao.PausaFim:hh\\:mm}")</MudTd>
+            <MudTd>
+                @if (configuracao is not null)
+                {
+                    <MudChip T="string" Color="@(configuracao.Ativo ? Color.Success : Color.Default)" Size="Size.Small">
+                        @(configuracao.Ativo ? "Atende" : "Inativo")
+                    </MudChip>
+                }
+                else
+                {
+                    <MudChip T="string" Color="Color.Default" Size="Size.Small">Não configurado</MudChip>
+                }
+            </MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="() => AbrirDialogoAsync(context, configuracao)" />
+                @if (configuracao is not null)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => RemoverAsync(configuracao)" />
+                }
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}
+
+@code {
+    private static readonly DayOfWeek[] _diasDaSemana =
+    [
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday,
+    ];
+
+    private List<ConfiguracaoAtendimentoDto> _configuracoes = [];
+    private bool _carregando = true;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        _carregando = true;
+        try
+        {
+            _configuracoes = await Http.GetFromJsonAsync<List<ConfiguracaoAtendimentoDto>>("api/configuracoes-atendimento") ?? [];
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Erro ao carregar horários: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _carregando = false;
+        }
+    }
+
+    private ConfiguracaoAtendimentoDto? ObterConfiguracao(DayOfWeek dia) =>
+        _configuracoes.FirstOrDefault(c => c.DiaSemana == dia);
+
+    private static string NomeDoDia(DayOfWeek dia) => dia switch
+    {
+        DayOfWeek.Monday => "Segunda-feira",
+        DayOfWeek.Tuesday => "Terça-feira",
+        DayOfWeek.Wednesday => "Quarta-feira",
+        DayOfWeek.Thursday => "Quinta-feira",
+        DayOfWeek.Friday => "Sexta-feira",
+        DayOfWeek.Saturday => "Sábado",
+        _ => "Domingo",
+    };
+
+    private async Task AbrirDialogoAsync(DayOfWeek dia, ConfiguracaoAtendimentoDto? configuracaoAtual)
+    {
+        var parametros = new DialogParameters<HorarioFormDialog>
+        {
+            { x => x.DiaSemana, dia },
+            { x => x.Configuracao, configuracaoAtual },
+        };
+
+        var dialogo = await DialogService.ShowAsync<HorarioFormDialog>($"Configurar {NomeDoDia(dia)}", parametros);
+        var resultado = await dialogo.Result;
+
+        if (resultado is { Canceled: false })
+            await CarregarAsync();
+    }
+
+    private async Task RemoverAsync(ConfiguracaoAtendimentoDto configuracao)
+    {
+        var resposta = await Http.DeleteAsync($"api/configuracoes-atendimento/{configuracao.Id}");
+
+        if (resposta.IsSuccessStatusCode)
+        {
+            Snackbar.Add("Configuração removida — a clínica não atenderá mais nesse dia.", Severity.Success);
+            await CarregarAsync();
+        }
+        else
+        {
+            Snackbar.Add("Não foi possível remover a configuração.", Severity.Error);
+        }
+    }
+}

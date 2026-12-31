@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "u2p8XmRNJbw=",
+  "success": true,
+  "projectFilePath": "/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/ClinicFlow.Application.csproj",
+  "expectedPackageFiles": [
+    "/home/italo/.nuget/packages/fluentvalidation/12.1.1/fluentvalidation.12.1.1.nupkg.sha512",
+    "/home/italo/.nuget/packages/fluentvalidation.dependencyinjectionextensions/12.1.1/fluentvalidation.dependencyinjectionextensions.12.1.1.nupkg.sha512",
+    "/home/italo/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.11/microsoft.extensions.dependencyinjection.abstractions.10.0.11.nupkg.sha512",
+    "/home/italo/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.11/microsoft.extensions.logging.abstractions.10.0.11.nupkg.sha512"
+  ],
+  "logs": []
+}

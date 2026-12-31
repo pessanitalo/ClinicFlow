@@ -1,0 +1,11 @@
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/ClinicFlow.Domain.GeneratedMSBuildEditorConfig.editorconfig
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/ClinicFlow.Domain.AssemblyInfoInputs.cache
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/ClinicFlow.Domain.AssemblyInfo.cs
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/ClinicFlow.Domain.csproj.CoreCompileInputs.cache
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/bin/Debug/net10.0/ClinicFlow.Domain.deps.json
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/bin/Debug/net10.0/ClinicFlow.Domain.dll
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/bin/Debug/net10.0/ClinicFlow.Domain.pdb
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/ClinicFlow.Domain.dll
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/refint/ClinicFlow.Domain.dll
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/ClinicFlow.Domain.pdb
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Domain/obj/Debug/net10.0/ref/ClinicFlow.Domain.dll

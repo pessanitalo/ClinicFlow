@@ -1,0 +1,118 @@
+@page "/servicos"
+@using ClinicFlow.Application.Servicos.DTOs
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<PageTitle>Serviços</PageTitle>
+
+<div class="d-flex justify-space-between align-center mb-4">
+    <MudText Typo="Typo.h4">Serviços</MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AbrirDialogoCriarAsync">
+        Novo serviço
+    </MudButton>
+</div>
+
+@if (_carregando)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_servicos.Count == 0)
+{
+    <MudAlert Severity="Severity.Info">Nenhum serviço cadastrado ainda.</MudAlert>
+}
+else
+{
+    <MudTable Items="_servicos" Hover="true">
+        <HeaderContent>
+            <MudTh>Nome</MudTh>
+            <MudTh>Descrição</MudTh>
+            <MudTh>Valor</MudTh>
+            <MudTh>Duração</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Ações</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.Nome</MudTd>
+            <MudTd>@context.Descricao</MudTd>
+            <MudTd>@context.Valor.ToString("C2")</MudTd>
+            <MudTd>@(context.DuracaoMinutos is null ? "Padrão da clínica" : $"{context.DuracaoMinutos} min")</MudTd>
+            <MudTd>
+                <MudChip T="string" Color="@(context.Ativo ? Color.Success : Color.Default)" Size="Size.Small">
+                    @(context.Ativo ? "Ativo" : "Inativo")
+                </MudChip>
+            </MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="() => AbrirDialogoEditarAsync(context)" />
+                @if (context.Ativo)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.ToggleOff" Size="Size.Small" Color="Color.Warning" OnClick="() => AlterarStatusAsync(context, ativar: false)" />
+                }
+                else
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.ToggleOn" Size="Size.Small" Color="Color.Success" OnClick="() => AlterarStatusAsync(context, ativar: true)" />
+                }
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}
+
+@code {
+    private List<ServicoDto> _servicos = [];
+    private bool _carregando = true;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        _carregando = true;
+        try
+        {
+            _servicos = await Http.GetFromJsonAsync<List<ServicoDto>>("api/servicos") ?? [];
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Erro ao carregar serviços: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _carregando = false;
+        }
+    }
+
+    private async Task AbrirDialogoCriarAsync()
+    {
+        var parametros = new DialogParameters<ServicoFormDialog> { { x => x.Servico, null } };
+        var dialogo = await DialogService.ShowAsync<ServicoFormDialog>("Novo serviço", parametros);
+        var resultado = await dialogo.Result;
+
+        if (resultado is { Canceled: false })
+            await CarregarAsync();
+    }
+
+    private async Task AbrirDialogoEditarAsync(ServicoDto servico)
+    {
+        var parametros = new DialogParameters<ServicoFormDialog> { { x => x.Servico, servico } };
+        var dialogo = await DialogService.ShowAsync<ServicoFormDialog>("Editar serviço", parametros);
+        var resultado = await dialogo.Result;
+
+        if (resultado is { Canceled: false })
+            await CarregarAsync();
+    }
+
+    private async Task AlterarStatusAsync(ServicoDto servico, bool ativar)
+    {
+        var acao = ativar ? "ativar" : "inativar";
+        var resposta = await Http.PatchAsync($"api/servicos/{servico.Id}/{acao}", null);
+
+        if (resposta.IsSuccessStatusCode)
+        {
+            Snackbar.Add($"Serviço {(ativar ? "ativado" : "inativado")} com sucesso.", Severity.Success);
+            await CarregarAsync();
+        }
+        else
+        {
+            Snackbar.Add("Não foi possível alterar o status do serviço.", Severity.Error);
+        }
+    }
+}

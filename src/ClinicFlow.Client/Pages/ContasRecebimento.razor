@@ -1,0 +1,147 @@
+@page "/contas-recebimento"
+@using ClinicFlow.Application.ContasRecebimento.DTOs
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+
+<PageTitle>Contas de Recebimento</PageTitle>
+
+<div class="d-flex justify-space-between align-center mb-4">
+    <MudText Typo="Typo.h4">Contas de Recebimento</MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AbrirDialogoCriarAsync">
+        Nova conta
+    </MudButton>
+</div>
+
+<MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-6">
+    Cadastre as chaves Pix usadas para receber os pagamentos dos agendamentos. Apenas uma conta pode ser a principal por vez.
+</MudText>
+
+@if (_carregando)
+{
+    <MudProgressCircular Indeterminate="true" />
+}
+else if (_contas.Count == 0)
+{
+    <MudAlert Severity="Severity.Info">Nenhuma conta de recebimento cadastrada ainda.</MudAlert>
+}
+else
+{
+    <MudTable Items="_contas" Hover="true">
+        <HeaderContent>
+            <MudTh>Descrição</MudTh>
+            <MudTh>Provedor</MudTh>
+            <MudTh>Chave Pix</MudTh>
+            <MudTh>Principal</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh>Ações</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.Descricao</MudTd>
+            <MudTd>@context.Provedor</MudTd>
+            <MudTd>@context.ChavePix</MudTd>
+            <MudTd>
+                @if (context.Principal)
+                {
+                    <MudChip T="string" Color="Color.Primary" Size="Size.Small">Principal</MudChip>
+                }
+                else
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => DefinirPrincipalAsync(context)">Definir como principal</MudButton>
+                }
+            </MudTd>
+            <MudTd>
+                <MudChip T="string" Color="@(context.Ativo ? Color.Success : Color.Default)" Size="Size.Small">
+                    @(context.Ativo ? "Ativa" : "Inativa")
+                </MudChip>
+            </MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="() => AbrirDialogoEditarAsync(context)" />
+                @if (context.Ativo)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.ToggleOff" Size="Size.Small" Color="Color.Warning"
+                                    Disabled="context.Principal" OnClick="() => AlterarStatusAsync(context, ativar: false)" />
+                }
+                else
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.ToggleOn" Size="Size.Small" Color="Color.Success" OnClick="() => AlterarStatusAsync(context, ativar: true)" />
+                }
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}
+
+@code {
+    private List<ContaRecebimentoDto> _contas = [];
+    private bool _carregando = true;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        _carregando = true;
+        try
+        {
+            _contas = await Http.GetFromJsonAsync<List<ContaRecebimentoDto>>("api/contas-recebimento") ?? [];
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Erro ao carregar contas: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _carregando = false;
+        }
+    }
+
+    private async Task AbrirDialogoCriarAsync()
+    {
+        var parametros = new DialogParameters<ContaRecebimentoFormDialog> { { x => x.Conta, null } };
+        var dialogo = await DialogService.ShowAsync<ContaRecebimentoFormDialog>("Nova conta de recebimento", parametros);
+        var resultado = await dialogo.Result;
+
+        if (resultado is { Canceled: false })
+            await CarregarAsync();
+    }
+
+    private async Task AbrirDialogoEditarAsync(ContaRecebimentoDto conta)
+    {
+        var parametros = new DialogParameters<ContaRecebimentoFormDialog> { { x => x.Conta, conta } };
+        var dialogo = await DialogService.ShowAsync<ContaRecebimentoFormDialog>("Editar conta de recebimento", parametros);
+        var resultado = await dialogo.Result;
+
+        if (resultado is { Canceled: false })
+            await CarregarAsync();
+    }
+
+    private async Task AlterarStatusAsync(ContaRecebimentoDto conta, bool ativar)
+    {
+        var acao = ativar ? "ativar" : "inativar";
+        var resposta = await Http.PatchAsync($"api/contas-recebimento/{conta.Id}/{acao}", null);
+
+        if (resposta.IsSuccessStatusCode)
+        {
+            Snackbar.Add($"Conta {(ativar ? "ativada" : "inativada")} com sucesso.", Severity.Success);
+            await CarregarAsync();
+        }
+        else
+        {
+            Snackbar.Add("Não foi possível alterar o status da conta. Uma conta principal não pode ser inativada.", Severity.Error);
+        }
+    }
+
+    private async Task DefinirPrincipalAsync(ContaRecebimentoDto conta)
+    {
+        var resposta = await Http.PatchAsync($"api/contas-recebimento/{conta.Id}/definir-principal", null);
+
+        if (resposta.IsSuccessStatusCode)
+        {
+            Snackbar.Add("Conta definida como principal.", Severity.Success);
+            await CarregarAsync();
+        }
+        else
+        {
+            Snackbar.Add("Não foi possível definir a conta como principal.", Severity.Error);
+        }
+    }
+}

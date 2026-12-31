@@ -1,0 +1,15 @@
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/bin/Debug/net10.0/ClinicFlow.Application.deps.json
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/bin/Debug/net10.0/ClinicFlow.Application.dll
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/bin/Debug/net10.0/ClinicFlow.Application.pdb
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/bin/Debug/net10.0/ClinicFlow.Domain.dll
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/bin/Debug/net10.0/ClinicFlow.Domain.pdb
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFlow.Application.csproj.AssemblyReference.cache
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFlow.Application.GeneratedMSBuildEditorConfig.editorconfig
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFlow.Application.AssemblyInfoInputs.cache
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFlow.Application.AssemblyInfo.cs
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFlow.Application.csproj.CoreCompileInputs.cache
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFl.3C9857E0.Up2Date
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFlow.Application.dll
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/refint/ClinicFlow.Application.dll
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ClinicFlow.Application.pdb
+/home/italo/Downloads/Projetos/ClinicFlow/src/ClinicFlow.Application/obj/Debug/net10.0/ref/ClinicFlow.Application.dll

@@ -1,0 +1,39 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="_tema" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((_) => _menuAberto = !_menuAberto)" />
+        <MudText Typo="Typo.h6" Class="ml-2">ClinicFlow</MudText>
+        <MudSpacer />
+        <MudText Typo="Typo.body2" Class="mr-2">Painel da Clínica</MudText>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_menuAberto" Elevation="1" Variant="DrawerVariant.Responsive">
+        <NavMenu />
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="my-6">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _menuAberto = true;
+
+    private readonly MudTheme _tema = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#0F6FB7",
+            Secondary = "#2BA84A",
+            AppbarBackground = "#0F6FB7",
+        },
+    };
+}

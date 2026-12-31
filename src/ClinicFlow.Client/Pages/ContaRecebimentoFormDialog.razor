@@ -1,0 +1,94 @@
+@using ClinicFlow.Application.ContasRecebimento.DTOs
+@using ClinicFlow.Domain.ContasRecebimento.Enums
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudForm @ref="_formulario">
+            <MudTextField @bind-Value="_descricao" Label="Descrição" Required="true" RequiredError="A descrição é obrigatória." MaxLength="120" />
+            <MudSelect @bind-Value="_provedor" Label="Provedor" Required="true" Class="mt-3">
+                <MudSelectItem Value="ProvedorPagamento.Asaas">ASAAS</MudSelectItem>
+                <MudSelectItem Value="ProvedorPagamento.MercadoPago">Mercado Pago</MudSelectItem>
+            </MudSelect>
+            <MudTextField @bind-Value="_chavePix" Label="Chave Pix" Required="true" RequiredError="A chave Pix é obrigatória." MaxLength="140" Class="mt-3" />
+
+            @if (Conta is null)
+            {
+                <MudCheckBox @bind-Value="_principal" Label="Definir como conta principal" Class="mt-3" />
+            }
+
+            @if (_erro is not null)
+            {
+                <MudAlert Severity="Severity.Error" Class="mt-3">@_erro</MudAlert>
+            }
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancelar">Cancelar</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SalvarAsync" Disabled="_salvando">Salvar</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+    [Parameter] public ContaRecebimentoDto? Conta { get; set; }
+
+    private MudForm _formulario = null!;
+    private string _descricao = string.Empty;
+    private ProvedorPagamento _provedor = ProvedorPagamento.Asaas;
+    private string _chavePix = string.Empty;
+    private bool _principal;
+    private bool _salvando;
+    private string? _erro;
+
+    protected override void OnInitialized()
+    {
+        if (Conta is not null)
+        {
+            _descricao = Conta.Descricao;
+            _provedor = Conta.Provedor;
+            _chavePix = Conta.ChavePix;
+        }
+    }
+
+    private async Task SalvarAsync()
+    {
+        await _formulario.ValidateAsync();
+        if (!_formulario.IsValid)
+            return;
+
+        _salvando = true;
+        _erro = null;
+
+        try
+        {
+            var resposta = Conta is null
+                ? await Http.PostAsJsonAsync("api/contas-recebimento", new CriarContaRecebimentoRequest(_descricao, _provedor, _chavePix, _principal))
+                : await Http.PutAsJsonAsync($"api/contas-recebimento/{Conta.Id}", new AtualizarContaRecebimentoRequest(Conta.Id, _descricao, _provedor, _chavePix));
+
+            if (resposta.IsSuccessStatusCode)
+            {
+                Snackbar.Add("Conta salva com sucesso.", Severity.Success);
+                MudDialog.Close(DialogResult.Ok(true));
+            }
+            else
+            {
+                var erro = await resposta.Content.ReadFromJsonAsync<ErroRespostaDto>();
+                _erro = erro?.Erro ?? "Não foi possível salvar a conta.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _erro = $"Erro ao salvar: {ex.Message}";
+        }
+        finally
+        {
+            _salvando = false;
+        }
+    }
+
+    private void Cancelar() => MudDialog.Cancel();
+
+    private record ErroRespostaDto(string Erro);
+}

@@ -1,0 +1,21 @@
+@page "/"
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudText Typo="Typo.h3" Align="Align.Center" Class="mb-6">ClinicFlow Login</MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" OnClick="LoginWithGoogle">
+        Entrar com Google
+    </MudButton>
+</MudContainer>
+
+@code {
+    private void LoginWithGoogle()
+    {
+        // Using the API base URL defined in appsettings.json
+        var apiBaseUrl = Configuration["ApiBaseUrl"];
+        
+        // Ensure we point to the API auth endpoint
+        Navigation.NavigateTo($"{apiBaseUrl}api/auth/login", true);
+    }
+}
